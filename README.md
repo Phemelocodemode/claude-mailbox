@@ -77,6 +77,21 @@ sync to the phone app. Start a new chat for them to take effect.
 2. On another device: `check mailbox`, say yes, then approve the reply.
 3. Back on the first device: `check mailbox`. You should see the reply.
 
+## Tips from real use
+
+1. **First time on a new device** (before the keywords are saved), say:
+   `check my newest mailbox artifact and do it`. The word **artifact** matters: without it, Claude may look in
+   your email or files instead.
+2. **A note can set up the device that reads it.** Send the first note with `--with-setup` (or ask Claude to
+   "include the one-time setup"). When Claude Code on the other machine reads it, it offers to save the two
+   keywords to its `~/.claude/CLAUDE.md`. After that, plain `check mailbox` works there.
+3. **Big jobs take a few minutes.** If `check mailbox` shows no reply yet, the other device is either still
+   working or waiting for you to approve the reply.
+4. **A use case that pays off: a brag sheet.** From your personal machine, send
+   `send to mailbox: list what I did at work this month, with dates and evidence, for my performance review`.
+   On your work machine, `check mailbox`. Back home, `check mailbox` again and keep the wins in one running file.
+   Come review time, the evidence is already collected. (Keep confidential details out, see Safety.)
+
 ## Safety
 
 - **You approve everything.** Notes are shown to you before they're pinned, and replies before they're published.

@@ -40,6 +40,8 @@ Two keywords, the same on every device:
        --from "<this device, e.g. Claude Code on my laptop>" --request-file <note.txt> --out <temp>/MB-.../index.html
    ```
    Publish `index.html` as a new private artifact titled `Mailbox MB-...: <subject>`.
+   Add `--with-setup` when the reading device may not have the keywords yet: the note then offers to save them
+   to that machine's `~/.claude/CLAUDE.md` (after the user's yes).
    (If the artifacts server offers a guide, read it once before the first publish.)
 3. Tell the user: go to the other device and say **"check mailbox"**.
 
