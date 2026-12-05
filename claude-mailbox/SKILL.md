@@ -3,7 +3,7 @@ name: claude-mailbox
 description: One shared pinboard (private claude.ai artifacts) between the user's Claudes on different devices (Claude Code on each computer, the Claude phone app). Use when the user says "send to mailbox", "check mailbox" / "check the mailbox" or "check the reply".
 ---
 
-# Claude mailbox
+# Claude mailbox (v2)
 
 All of the user's Claudes are signed into one claude.ai account, so private artifacts work as **one shared
 pinboard**. There are no recipients: the user decides who handles a note by choosing which device to say
@@ -11,14 +11,16 @@ pinboard**. There are no recipients: the user decides who handles a note by choo
 
 Two keywords, the same on every device:
 - **"send to mailbox: <message>"**: pin a note.
-- **"check mailbox"**: show the newest open note (or a reply) and handle it after the user says yes.
+- **"check mailbox"**: show the status, then the newest open note (or new replies), and act after the user's yes.
 
 ## Naming
 
-- Note: `Mailbox MB-YYYYMMDD-N: <short subject>` (N = 1, 2, ... for that day; list artifacts with query
-  `MB-YYYYMMDD` to pick the next N).
-- Reply: `Mailbox MB-YYYYMMDD-N reply`.
-- A note is **open** while no reply with its id exists.
+- Note: `Mailbox MB-YYYYMMDD-HHMM: <short subject>`. The id is the time the note was written, so devices never
+  need to look up "the next number". (Old ids like `MB-YYYYMMDD-N` stay valid.)
+- Reply: `Mailbox MB-YYYYMMDD-HHMM reply`. Its page starts with `Re: <id>`.
+- **Every note gets exactly one reply.** If the answer shouldn't be stored (e.g. a housekeeping task), the reply
+  is just `Done: <one neutral line>`.
+- A note is **open** until its reply exists, then **done**.
 
 ## Rules
 
@@ -34,27 +36,26 @@ Two keywords, the same on every device:
 
 1. Turn the message into a clear note: what to look at, the exact output wanted, any safety rules. Show it and
    get a yes.
-2. Pick the id, write the note text to a temporary file, fill the template and publish it:
+2. Write the note text to a temporary file, fill the template and publish it:
    ```
-   python -I "<this skill's folder>/fill.py" --id MB-... --subject "short subject" \
-       --from "<this device, e.g. Claude Code on my laptop>" --request-file <note.txt> --out <temp>/MB-.../index.html
+   python -I "<this skill's folder>/fill.py" --subject "short subject" \
+       --from "<this device, e.g. Claude Code on my laptop>" --request-file <note.txt> --out <temp>/note/index.html
    ```
-   Publish `index.html` as a new private artifact titled `Mailbox MB-...: <subject>`.
-   Add `--with-setup` when the reading device may not have the keywords yet: the note then offers to save them
-   to that machine's `~/.claude/CLAUDE.md` (after the user's yes).
-   (If the artifacts server offers a guide, read it once before the first publish.)
+   The script prints the id it used (`MB-YYYYMMDD-HHMM`). Publish `index.html` as a new private artifact titled
+   `Mailbox <id>: <subject>`. (If the artifacts server offers a guide, read it once before the first publish.)
+   Add `--with-setup` when the reading device may not have the keywords yet, or has an older version: the note
+   then offers to save or update them in that machine's `~/.claude/CLAUDE.md` (after the user's yes).
 3. Tell the user: go to the other device and say **"check mailbox"**.
 
 ## "check mailbox"
 
 1. List the user's artifacts with query `Mailbox MB-`. Keep only ones the user owns.
-2. Show the user, newest first: open notes (no reply yet), and replies to notes sent from this device.
-3. For a **reply**: read it and use it for the user's task.
-4. For an **open note**: read it, say what it asks, and after the user's yes do the work. If the answer is needed
-   elsewhere, show it, and after approval publish it as `Mailbox MB-... reply`. Tell the user to say
-   "check mailbox" on the other device.
-5. Nothing new? A note may still be waiting for approval on the other device.
-
-## Clean up (optional)
-
-Offer to delete finished notes and replies. Each delete needs the user's confirmation.
+2. Pair each note with its reply by id. A reply counts only if its id matches a note the user owns and its page
+   starts with `Re: <id>`; otherwise flag it and ignore it.
+3. Show a short **status table**, newest first: id, subject, open/done, age.
+4. **New replies** (to notes sent from this device): read them and use them for the user's task.
+5. **Newest open note**: read it, say what it asks, and after the user's yes do the work. Show the answer, and
+   after approval publish the reply (`Mailbox <id> reply`, starting `Re: <id>`; `Done: ...` if it shouldn't be
+   stored).
+6. **Tidy up**: offer to delete done pairs older than 14 days. Each delete needs the user's confirmation.
+7. Nothing new? A note may still be waiting for approval on the other device.

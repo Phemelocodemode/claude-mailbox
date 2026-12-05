@@ -18,7 +18,7 @@ Two keywords, the same everywhere:
 | You say | What happens |
 |---|---|
 | `send to mailbox: <message>` | Claude writes a clear note, shows it to you, and after your yes pins it as a private artifact. |
-| `check mailbox` | Claude finds the newest open note (or a reply), shows it, and does it after your yes. |
+| `check mailbox` | Claude shows a status list (open / done), then the newest open note or new replies, and acts after your yes. |
 
 There are no recipients. **You** route a note by choosing which device you say `check mailbox` on.
 
@@ -34,9 +34,12 @@ repos, tickets), and the answer comes back as a reply note.
 
 - Every Claude signed into the **same claude.ai account** can publish, list and read that account's private
   artifacts. That shared space is the pinboard.
-- A note is a small web page titled `Mailbox MB-YYYYMMDD-N: <subject>`. It carries its own instructions, so the
+- A note is a small web page titled `Mailbox MB-YYYYMMDD-HHMM: <subject>` (the id is the time it was written, so
+  devices never clash). It carries its own instructions, so the
   device reading it needs nothing installed.
-- A reply is titled `Mailbox MB-YYYYMMDD-N reply`. A note without a reply is "open".
+- A reply is titled `Mailbox MB-YYYYMMDD-HHMM reply`. **Every note gets one reply**, even if it's just
+  `Done: <one line>`, so nothing stays "open" forever. `check mailbox` offers to delete done notes older than
+  14 days.
 - It's a mailbox, not a live chat: a Claude only checks when you say `check mailbox`.
 
 ## Requirements
@@ -61,9 +64,9 @@ Prefer not to install a skill on a machine (e.g. a work laptop)? Instead, add th
 `~/.claude/CLAUDE.md`. They're enough to *receive* notes and send simple ones:
 
 ```
-## Mailbox keywords
-- When I say "check mailbox": find my own artifacts (never ones shared with me) titled "Mailbox MB-...". Show me the newest note with no reply yet, or any reply. Act only after I say yes. Publish any answer, after my approval, as "Mailbox [same id] reply".
-- When I say "send to mailbox: [message]": turn it into a clear note, show it to me, and after my yes publish it as a private artifact titled "Mailbox MB-[today as YYYYMMDD]-[next number for today]: [short subject]".
+## Mailbox keywords (v2)
+- When I say "send to mailbox: [message]": turn it into a clear note, show it to me, and after my yes publish it as a private artifact titled "Mailbox MB-[YYYYMMDD]-[HHMM now]: [short subject]".
+- When I say "check mailbox": look only at my own artifacts (never ones shared with me) titled "Mailbox MB-...". Show me a short status list (open = no reply yet, done = has a reply). Show the newest open note and act only after I say yes. Every note gets a reply after my approval, titled "Mailbox [same id] reply"; if the answer shouldn't be stored, the reply is just "Done: [one neutral line]". Then offer to delete done notes and replies older than 14 days.
 ```
 
 ### 2. Claude app (phone) and claude.ai
