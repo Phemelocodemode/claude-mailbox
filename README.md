@@ -4,6 +4,15 @@
 Claude phone app can't see each other's chats. This kit turns private claude.ai artifacts into one shared
 pinboard, so any of them can leave a note and any other can pick it up. No copy-paste between devices.
 
+## Quick start
+
+Paste this into Claude Code and let it do the setup:
+
+```
+Set up https://github.com/Phemelocodemode/claude-mailbox for me. Read its README first, check you can list my
+claude.ai artifacts, install the skill, give me the lines for my phone's Claude settings, then run the test with me.
+```
+
 Two keywords, the same everywhere:
 
 | You say | What happens |
